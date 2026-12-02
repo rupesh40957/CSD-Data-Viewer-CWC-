@@ -6,6 +6,7 @@
  */
 
 import { CsdRecord } from '@/types/csd';
+import { StationMaster } from '@/types/station-master';
 import { formatCsdTimestamp } from '../parser/timestamp-parser';
 import { InsatSensorConfig } from '../insat/types';
 import { computeRecordEngineeringValues } from '../insat/compute';
@@ -96,7 +97,8 @@ export function formatRecordsForExport(
   records: CsdRecord[],
   sections: ExportSections = DEFAULT_EXPORT_SECTIONS,
   insatSensors?: InsatSensorConfig[],
-  insatMSL: number = 0
+  insatMSL: number = 0,
+  stationMasterMap?: Map<string, StationMaster>
 ) {
   const enabledInsatSensors = insatSensors?.filter((s) => s.enabled) || [];
 
@@ -105,8 +107,12 @@ export function formatRecordsForExport(
 
     // Station Information
     if (sections.stationInfo) {
+      const resolvedName =
+        r.stationName ||
+        stationMasterMap?.get(r.stationId?.trim().toUpperCase())?.stationName ||
+        'Unknown';
       row['Line'] = r.lineNumber;
-      row['Station Name'] = r.stationName || 'Unknown';
+      row['Station Name'] = resolvedName;
       row['Station ID'] = r.stationId;
     }
 
@@ -176,7 +182,8 @@ export async function exportToExcel(
   dateEnd?: Date | null,
   filterStations?: string[],
   onProgress?: ((pct: number, stage: string) => void) | ExportProgressController,
-  speedMode: ExportSpeedMode = 'balanced'
+  speedMode: ExportSpeedMode = 'balanced',
+  stationMasterMap?: Map<string, StationMaster>
 ): Promise<void> {
   const controller = onProgress instanceof ExportProgressController ? onProgress : null;
   const onProgressCallback = typeof onProgress === 'function' ? onProgress : null;
@@ -194,7 +201,15 @@ export async function exportToExcel(
     const model =
       !hasActiveFilters && existingMatrixModel
         ? existingMatrixModel
-        : buildMatrixReportFromRecords(records, insatSensors, insatMSL, filterStations, dateStart, dateEnd);
+        : buildMatrixReportFromRecords(
+            records,
+            insatSensors,
+            insatMSL,
+            filterStations,
+            dateStart,
+            dateEnd,
+            stationMasterMap
+          );
 
     if (controller) {
       controller.update('FORMATTING', 0, records.length, 'Formatting matrix worksheet styling & headers...');
@@ -213,7 +228,8 @@ export async function exportToExcel(
         sections,
         insatSensors,
         insatMSL,
-        onProgress
+        onProgress,
+        stationMasterMap
       );
       if (controller) {
         controller.update('COMPLETED', 1, 1, 'Excel export complete');
@@ -230,7 +246,7 @@ export async function exportToExcel(
     }
     await new Promise((r) => setTimeout(r, 0));
 
-    workbook = createFlatExcelWorkbook(records, sections, insatSensors, insatMSL);
+    workbook = createFlatExcelWorkbook(records, sections, insatSensors, insatMSL, stationMasterMap);
   }
 
   if (controller) {
@@ -264,7 +280,8 @@ export async function exportToCsv(
   dateStart?: Date | null,
   dateEnd?: Date | null,
   filterStations?: string[],
-  onProgress?: ((pct: number, stage: string) => void) | ExportProgressController
+  onProgress?: ((pct: number, stage: string) => void) | ExportProgressController,
+  stationMasterMap?: Map<string, StationMaster>
 ): Promise<void> {
   const controller = onProgress instanceof ExportProgressController ? onProgress : null;
   const onProgressCallback = typeof onProgress === 'function' ? onProgress : null;
@@ -280,7 +297,15 @@ export async function exportToCsv(
     const model =
       !hasActiveFilters && existingMatrixModel
         ? existingMatrixModel
-        : buildMatrixReportFromRecords(records, insatSensors, insatMSL, filterStations, dateStart, dateEnd);
+        : buildMatrixReportFromRecords(
+            records,
+            insatSensors,
+            insatMSL,
+            filterStations,
+            dateStart,
+            dateEnd,
+            stationMasterMap
+          );
 
     if (controller) {
       controller.update('FORMATTING', 0, model.timestamps.length, 'Generating matrix CSV rows...');
@@ -322,7 +347,8 @@ export async function exportToCsv(
         sections,
         insatSensors,
         insatMSL,
-        onProgress
+        onProgress,
+        stationMasterMap
       );
       if (controller) {
         controller.update('PREPARING_DOWNLOAD', 1, 1, 'Finalizing CSV download...');
@@ -339,7 +365,7 @@ export async function exportToCsv(
       } else if (onProgressCallback) {
         onProgressCallback(50, 'Generating flat records CSV...');
       }
-      const csvContent = generateFlatRecordsCsv(records, sections, insatSensors, insatMSL);
+      const csvContent = generateFlatRecordsCsv(records, sections, insatSensors, insatMSL, stationMasterMap);
       if (controller) {
         controller.update('PREPARING_DOWNLOAD', 1, 1, 'Preparing download...');
       } else if (onProgressCallback) {
@@ -369,13 +395,22 @@ export function exportToPdf(
   existingMatrixModel?: MatrixReportModel | null,
   dateStart?: Date | null,
   dateEnd?: Date | null,
-  filterStations?: string[]
+  filterStations?: string[],
+  stationMasterMap?: Map<string, StationMaster>
 ): void {
   const hasActiveFilters = Boolean((filterStations && filterStations.length > 0) || dateStart || dateEnd);
   const model =
     !hasActiveFilters && existingMatrixModel
       ? existingMatrixModel
-      : buildMatrixReportFromRecords(records, insatSensors, insatMSL, filterStations, dateStart, dateEnd);
+      : buildMatrixReportFromRecords(
+          records,
+          insatSensors,
+          insatMSL,
+          filterStations,
+          dateStart,
+          dateEnd,
+          stationMasterMap
+        );
   exportMatrixToPdf(model);
 }
 

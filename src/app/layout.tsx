@@ -6,6 +6,7 @@ import { StatusBar } from '@/components/layout/StatusBar';
 import { SensorMetadataModal } from '@/components/dashboard/SensorMetadataModal';
 import { StationDetailsModal } from '@/components/dashboard/StationDetailsModal';
 import { UnmappedStationsModal } from '@/components/dashboard/UnmappedStationsModal';
+import { MasterStationsModal } from '@/components/dashboard/MasterStationsModal';
 import { FileImportModal } from '@/components/upload/FileImportModal';
 import { InsatConfigPanel } from '@/components/dashboard/InsatConfigPanel';
 import { DateArchiveModal } from '@/components/archive/DateArchiveModal';
@@ -40,6 +41,7 @@ export default function RootLayout({
           <SensorMetadataModal />
           <StationDetailsModal />
           <UnmappedStationsModal />
+          <MasterStationsModal />
           <FileImportModal />
           <InsatConfigPanel />
           <DateArchiveModal />

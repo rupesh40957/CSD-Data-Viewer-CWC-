@@ -10,6 +10,7 @@
 
 import { MatrixReportModel } from './types';
 import { CsdRecord } from '@/types/csd';
+import { StationMaster } from '@/types/station-master';
 import { ExportSections, formatRecordsForExport, DEFAULT_EXPORT_SECTIONS } from '../utils/export';
 import { InsatSensorConfig } from '../insat/types';
 import { ExportProgressController } from './progress-controller';
@@ -293,9 +294,10 @@ export function generateFlatRecordsCsv(
   records: CsdRecord[],
   sections: ExportSections = DEFAULT_EXPORT_SECTIONS,
   insatSensors?: InsatSensorConfig[],
-  insatMSL: number = 0
+  insatMSL: number = 0,
+  stationMasterMap?: Map<string, StationMaster>
 ): string {
-  const data = formatRecordsForExport(records, sections, insatSensors, insatMSL);
+  const data = formatRecordsForExport(records, sections, insatSensors, insatMSL, stationMasterMap);
   if (data.length === 0) return '';
 
   const colKeys = Object.keys(data[0]);
@@ -322,13 +324,14 @@ export async function createStreamingCsvBlob(
   sections: ExportSections = DEFAULT_EXPORT_SECTIONS,
   insatSensors?: InsatSensorConfig[],
   insatMSL: number = 0,
-  onProgress?: ((progressPct: number, stage: string) => void) | ExportProgressController
+  onProgress?: ((progressPct: number, stage: string) => void) | ExportProgressController,
+  stationMasterMap?: Map<string, StationMaster>
 ): Promise<Blob> {
   const controller = onProgress instanceof ExportProgressController ? onProgress : null;
   const onProgressCallback = typeof onProgress === 'function' ? onProgress : null;
 
   const chunks: string[] = ['\uFEFF']; // UTF-8 BOM
-  const data = formatRecordsForExport(records, sections, insatSensors, insatMSL);
+  const data = formatRecordsForExport(records, sections, insatSensors, insatMSL, stationMasterMap);
 
   if (data.length === 0) {
     return new Blob(chunks, { type: 'text/csv;charset=utf-8;' });

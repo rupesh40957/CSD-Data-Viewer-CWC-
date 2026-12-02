@@ -7,7 +7,7 @@ import { formatCsdTimestamp } from '@/lib/parser/timestamp-parser';
 import { Radio, ArrowUpRight, Activity, Zap, CheckCircle2, AlertTriangle, Table as TableIcon } from 'lucide-react';
 
 export function TelemetryQuickView() {
-  const { file, setSelectedRecordId } = useAppStore();
+  const { file, stationMasterMap } = useAppStore();
   const records = useAppStore(selectFilteredRecords);
 
   if (!file || records.length === 0) return null;
@@ -100,7 +100,7 @@ export function TelemetryQuickView() {
             <tr>
               <th className="csd-th" style={{ padding: '8px 12px' }}>Line #</th>
               <th className="csd-th" style={{ padding: '8px 12px' }}>Timestamp (IST)</th>
-              <th className="csd-th" style={{ padding: '8px 12px' }}>Station ID</th>
+              <th className="csd-th" style={{ padding: '8px 12px' }}>Station Name &amp; ID</th>
               <th className="csd-th" style={{ padding: '8px 12px' }}>Carrier Lock</th>
               <th className="csd-th" style={{ padding: '8px 12px' }}>Record Type (H)</th>
               <th className="csd-th" style={{ padding: '8px 12px', textAlign: 'right' }}>s16 (Float)</th>
@@ -113,6 +113,9 @@ export function TelemetryQuickView() {
               const isLocked = r.status === 'L';
               const isUnlocked = r.status === 'U';
               const isCorrupt = r.status === '$' || r.quality === 'Bad';
+              const masterMeta =
+                r.stationMetadata || stationMasterMap.get(r.stationId.trim().toUpperCase());
+              const stName = r.stationName || masterMeta?.stationName || null;
 
               return (
                 <tr
@@ -126,18 +129,26 @@ export function TelemetryQuickView() {
                     {formatCsdTimestamp(r.timestamp, false)}
                   </td>
                   <td className="csd-td" style={{ padding: '9px 12px' }}>
-                    <span
-                      className="mono-font"
-                      style={{
-                        padding: '2px 6px',
-                        borderRadius: '4px',
-                        background: 'rgba(56, 189, 248, 0.1)',
-                        color: 'var(--primary-light)',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {r.stationId}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      {stName && (
+                        <span style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.79rem' }}>
+                          {stName}
+                        </span>
+                      )}
+                      <span
+                        className="mono-font"
+                        style={{
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(56, 189, 248, 0.1)',
+                          color: 'var(--primary-light)',
+                          fontWeight: 600,
+                          fontSize: '0.73rem',
+                        }}
+                      >
+                        {r.stationId}
+                      </span>
+                    </div>
                   </td>
                   <td className="csd-td" style={{ padding: '9px 12px' }}>
                     <span

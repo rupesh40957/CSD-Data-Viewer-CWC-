@@ -11,6 +11,7 @@ import {
   Layers,
   ArrowRight,
   Database,
+  Upload,
 } from 'lucide-react';
 
 export function StationMappingCard() {
@@ -20,11 +21,25 @@ export function StationMappingCard() {
     isStationMasterLoading,
     stationMasterError,
     setIsUnmappedModalOpen,
+    setIsMasterDirectoryOpen,
+    parseStationMasterBuffer,
   } = useAppStore();
 
+  const masterInputRef = React.useRef<HTMLInputElement>(null);
   const metrics = useAppStore(selectStationMappingMetrics);
 
   if (!file) return null;
+
+  const handleUploadMaster = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const buf = await f.arrayBuffer();
+      parseStationMasterBuffer(buf, f.name, true);
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   return (
     <div
@@ -91,14 +106,51 @@ export function StationMappingCard() {
           </div>
         </div>
 
-        <button
-          onClick={() => setIsUnmappedModalOpen(true)}
-          className="btn-secondary"
-          style={{ padding: '5px 12px', fontSize: '0.75rem', gap: '6px' }}
-        >
-          <span>View Unmapped Diagnostics ({metrics.unmappedStations})</span>
-          <ArrowRight size={13} />
-        </button>
+        <input
+          ref={masterInputRef}
+          type="file"
+          accept=".xlsx,.xls"
+          style={{ display: 'none' }}
+          onChange={handleUploadMaster}
+        />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            onClick={() => setIsMasterDirectoryOpen(true)}
+            className="btn-secondary"
+            style={{
+              padding: '5px 12px',
+              fontSize: '0.75rem',
+              gap: '6px',
+              borderColor: 'rgba(16, 185, 129, 0.35)',
+              color: 'var(--quality-good)',
+            }}
+          >
+            <Database size={13} />
+            <span>
+              Browse All {stationMasterSummary?.uniqueStationIds.toLocaleString() || '1,054'} Master Sites
+            </span>
+          </button>
+
+          <button
+            onClick={() => masterInputRef.current?.click()}
+            className="btn-secondary"
+            style={{ padding: '5px 12px', fontSize: '0.75rem', gap: '6px' }}
+            title="Upload updated Station Master XLSX file"
+          >
+            <Upload size={13} />
+            <span>{isStationMasterLoading ? 'Updating...' : 'Update Master XLSX'}</span>
+          </button>
+
+          <button
+            onClick={() => setIsUnmappedModalOpen(true)}
+            className="btn-secondary"
+            style={{ padding: '5px 12px', fontSize: '0.75rem', gap: '6px' }}
+          >
+            <span>View Unmapped Diagnostics ({metrics.unmappedStations})</span>
+            <ArrowRight size={13} />
+          </button>
+        </div>
       </div>
 
       {stationMasterError && (

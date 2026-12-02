@@ -132,13 +132,15 @@ export function selectSelectedStationDetails(state: AppStore): {
   master: StationMaster | null;
 } {
   const stationId = state.selectedStationIdForDetails;
-  if (!stationId || !state.file) {
+  if (!stationId) {
     return EMPTY_DETAILS;
   }
 
+  const fileStations = state.file?.stations || null;
+
   if (
     stationId === lastDetailsStationId &&
-    state.file.stations === lastDetailsStationsRef &&
+    fileStations === lastDetailsStationsRef &&
     state.stationMasterMap === lastDetailsMasterMapRef
   ) {
     return cachedDetails;
@@ -146,14 +148,14 @@ export function selectSelectedStationDetails(state: AppStore): {
 
   const normalized = stationId.trim().toUpperCase();
   const summary =
-    state.file.stations.find(
+    fileStations?.find(
       (s) => s.stationId.trim().toUpperCase() === normalized
     ) || null;
 
   const master = state.stationMasterMap.get(normalized) || null;
 
   lastDetailsStationId = stationId;
-  lastDetailsStationsRef = state.file.stations;
+  lastDetailsStationsRef = fileStations;
   lastDetailsMasterMapRef = state.stationMasterMap;
   cachedDetails = { summary, master };
 

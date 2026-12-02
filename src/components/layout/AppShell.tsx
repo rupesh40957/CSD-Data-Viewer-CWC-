@@ -6,9 +6,10 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { ArchiveProcessingProgress } from '@/components/dashboard/ArchiveProcessingProgress';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { sidebarPosition } = useAppStore();
+  const { sidebarPosition, loadStationMaster } = useAppStore();
 
   useEffect(() => {
+    loadStationMaster();
     try {
       const saved = localStorage.getItem('csd_theme') as 'dark' | 'light' | null;
       if (saved && (saved === 'dark' || saved === 'light')) {
@@ -16,7 +17,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         document.documentElement.setAttribute('data-theme', saved);
       }
     } catch {}
-  }, []);
+  }, [loadStationMaster]);
 
   return (
     <div

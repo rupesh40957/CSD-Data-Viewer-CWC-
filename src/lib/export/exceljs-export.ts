@@ -8,6 +8,7 @@
 import ExcelJS from 'exceljs';
 import { MatrixReportModel, StationColumnGroup, ExportSpeedMode } from './types';
 import { CsdRecord } from '@/types/csd';
+import { StationMaster } from '@/types/station-master';
 import { ExportSections, formatRecordsForExport, DEFAULT_EXPORT_SECTIONS } from '../utils/export';
 import { InsatSensorConfig } from '../insat/types';
 import { ExportProgressController } from './progress-controller';
@@ -558,13 +559,14 @@ export function createFlatExcelWorkbook(
   records: CsdRecord[],
   sections: ExportSections = DEFAULT_EXPORT_SECTIONS,
   insatSensors?: InsatSensorConfig[],
-  insatMSL: number = 0
+  insatMSL: number = 0,
+  stationMasterMap?: Map<string, StationMaster>
 ): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Central Water Commission (CWC)';
   wb.created = new Date();
 
-  const flatData = formatRecordsForExport(records, sections, insatSensors, insatMSL);
+  const flatData = formatRecordsForExport(records, sections, insatSensors, insatMSL, stationMasterMap);
   if (flatData.length === 0) {
     wb.addWorksheet('Records Export');
     return wb;

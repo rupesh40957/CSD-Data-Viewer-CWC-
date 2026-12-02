@@ -19,6 +19,8 @@ import {
 } from '@/lib/parser/csd-parser';
 import {
   parseStationMasterWorkbook,
+  mergeStationMasterEntries,
+  StationMasterParseResult,
 } from '@/lib/parser/station-master-parser';
 import { InsatSensorConfig, InsatSensorProfile } from '@/lib/insat/types';
 import { DEFAULT_INSAT_SENSORS, DEFAULT_INSAT_PROFILE } from '@/lib/insat/default-config';
@@ -73,11 +75,14 @@ export interface AppStore {
   stationMasterSummary: StationMasterSummary | null;
   isStationMasterLoading: boolean;
   stationMasterError: string | null;
+  hasCustomStationMaster: boolean;
+  hasLoadedRemoteStationMaster: boolean;
 
   // Station Information Details Panel & Unmapped Modal
   selectedStationIdForDetails: string | null;
   isStationDetailsOpen: boolean;
   isUnmappedModalOpen: boolean;
+  isMasterDirectoryOpen: boolean;
 
   // 2. Selected record
   selectedRecordId: string | null;
@@ -138,11 +143,17 @@ export interface AppStore {
   setIsImportModalOpen: (open: boolean) => void;
 
   // Station Master Actions
-  loadStationMaster: (url?: string) => Promise<void>;
-  parseStationMasterBuffer: (buffer: ArrayBuffer, filename?: string) => void;
+  loadStationMaster: (url?: string, force?: boolean) => Promise<void>;
+  parseStationMasterBuffer: (
+    buffer: ArrayBuffer,
+    filename?: string,
+    isCustom?: boolean,
+    mergeWithExisting?: boolean
+  ) => StationMasterParseResult | null;
   setSelectedStationIdForDetails: (id: string | null) => void;
   setIsStationDetailsOpen: (open: boolean) => void;
   setIsUnmappedModalOpen: (open: boolean) => void;
+  setIsMasterDirectoryOpen: (open: boolean) => void;
 
   setSelectedRecordId: (id: string | null) => void;
 
@@ -268,10 +279,13 @@ export const useAppStore = create<AppStore>((set, get) => ({
   },
   isStationMasterLoading: false,
   stationMasterError: null,
+  hasCustomStationMaster: false,
+  hasLoadedRemoteStationMaster: false,
 
   selectedStationIdForDetails: null,
   isStationDetailsOpen: false,
   isUnmappedModalOpen: false,
+  isMasterDirectoryOpen: false,
 
   selectedRecordId: null,
 
@@ -339,7 +353,11 @@ export const useAppStore = create<AppStore>((set, get) => ({
   setSidebarWidth: (sidebarWidth) => set({ sidebarWidth }),
   setIsSidebarCollapsed: (isSidebarCollapsed) => set({ isSidebarCollapsed }),
 
-  loadStationMaster: async (url = '/data/Telemetryu-sites-details-all-station.xlsx') => {
+  loadStationMaster: async (url = '/data/Telemetryu-sites-details-all-station.xlsx', force = false) => {
+    const state = get();
+    if (!force && (state.hasCustomStationMaster || state.hasLoadedRemoteStationMaster)) {
+      return;
+    }
     try {
       set({ isStationMasterLoading: true, stationMasterError: null });
       const res = await fetch(url);
@@ -349,8 +367,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
       const buffer = await res.arrayBuffer();
       get().parseStationMasterBuffer(
         buffer,
-        url.split('/').pop() || 'Telemetryu sites details all station.xlsx'
+        url.split('/').pop() || 'Telemetryu sites details all station.xlsx',
+        false
       );
+      set({ hasLoadedRemoteStationMaster: true });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Station master data could not be loaded.';
       set({
@@ -360,30 +380,54 @@ export const useAppStore = create<AppStore>((set, get) => ({
     }
   },
 
-  parseStationMasterBuffer: (buffer: ArrayBuffer, filename = 'Telemetryu sites details all station.xlsx') => {
+  parseStationMasterBuffer: (
+    buffer: ArrayBuffer,
+    filename = 'Telemetryu sites details all station.xlsx',
+    isCustom = true,
+    mergeWithExisting = isCustom
+  ) => {
     try {
       set({ isStationMasterLoading: true, stationMasterError: null });
-      const { stations, lookupMap, summary } = parseStationMasterWorkbook(buffer, filename);
+      const parsed = parseStationMasterWorkbook(buffer, filename);
+      const existingList = get().stationMasterList;
+      const result =
+        mergeWithExisting && existingList.length > 0
+          ? mergeStationMasterEntries(existingList, parsed)
+          : parsed;
+      const { stations, lookupMap, summary } = result;
       set({
         stationMasterMap: lookupMap,
         stationMasterList: stations,
         stationMasterSummary: summary,
         isStationMasterLoading: false,
         stationMasterError: null,
+        ...(isCustom ? { hasCustomStationMaster: true } : {}),
       });
 
-      // If a CSD file is already loaded, re-enrich it immediately
+      // If a CSD file or merged archive is already loaded, re-enrich immediately
       const currentFile = get().file;
+      const mergedFile = get().archiveMergedFile;
       if (currentFile) {
         const enriched = enrichCsdFileWithStations(currentFile, lookupMap);
         set({ file: enriched });
       }
+      if (mergedFile) {
+        const enrichedMerged =
+          mergedFile === currentFile
+            ? get().file
+            : enrichCsdFileWithStations(mergedFile, lookupMap);
+        if (enrichedMerged) {
+          set({ archiveMergedFile: enrichedMerged });
+        }
+      }
+      return result;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to parse station master Excel file';
       set({
         stationMasterError: 'Station master data could not be loaded: ' + msg,
         isStationMasterLoading: false,
       });
+      return null;
     }
   },
 
@@ -393,6 +437,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
   setIsStationDetailsOpen: (isStationDetailsOpen) => set({ isStationDetailsOpen }),
 
   setIsUnmappedModalOpen: (isUnmappedModalOpen) => set({ isUnmappedModalOpen }),
+
+  setIsMasterDirectoryOpen: (isMasterDirectoryOpen) => set({ isMasterDirectoryOpen }),
 
   setFile: (file, mode) => {
     const isSingle = mode === 'single' || (!mode && get().activeMode === 'single');

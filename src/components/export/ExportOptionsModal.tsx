@@ -112,6 +112,7 @@ export function ExportOptionsModal({ isOpen, onClose, format: initialFormat }: E
     insatMSL,
     selectedStations,
     dateRange,
+    stationMasterMap,
     getRecordsForExport,
   } = useAppStore();
   const records = useAppStore(selectFilteredRecords);
@@ -186,10 +187,15 @@ export function ExportOptionsModal({ isOpen, onClose, format: initialFormat }: E
   const authenticHexRegex = /^[0-9A-Fa-f]{8}$/;
   const isLargeStationSet = (file.stations || []).length > 850;
   const validStationsList = (file.stations || []).filter(
-    (s) =>
-      Boolean(s.stationMetadata) ||
-      (s.stationName && s.stationName !== s.stationId) ||
-      (authenticHexRegex.test(s.stationId) && (isLargeStationSet ? (s.totalRecords ? s.totalRecords >= 5 : false) : true))
+    (s) => {
+      const normId = s.stationId.trim().toUpperCase();
+      return (
+        Boolean(s.stationMetadata) ||
+        stationMasterMap.has(normId) ||
+        (s.stationName && s.stationName !== s.stationId) ||
+        (authenticHexRegex.test(s.stationId) && (isLargeStationSet ? (s.totalRecords ? s.totalRecords >= 5 : false) : true))
+      );
+    }
   );
   const uniqueStationsCount =
     validStationsList.length > 0
@@ -308,7 +314,8 @@ export function ExportOptionsModal({ isOpen, onClose, format: initialFormat }: E
           existingMatrix,
           startDate || effectiveStartDate,
           endDate || effectiveEndDate,
-          exportScope === 'filtered' ? selectedStations : undefined
+          exportScope === 'filtered' ? selectedStations : undefined,
+          stationMasterMap
         );
         controller.update('COMPLETED', 2, 2, 'Print / PDF preview opened');
         setExportSuccessMsg('Opening print / PDF dialog...');
@@ -334,7 +341,8 @@ export function ExportOptionsModal({ isOpen, onClose, format: initialFormat }: E
           endDate || effectiveEndDate,
           exportScope === 'filtered' ? selectedStations : undefined,
           controller,
-          speedMode
+          speedMode,
+          stationMasterMap
         );
       } else {
         await exportToCsv(
@@ -349,7 +357,8 @@ export function ExportOptionsModal({ isOpen, onClose, format: initialFormat }: E
           startDate || effectiveStartDate,
           endDate || effectiveEndDate,
           exportScope === 'filtered' ? selectedStations : undefined,
-          controller
+          controller,
+          stationMasterMap
         );
       }
 

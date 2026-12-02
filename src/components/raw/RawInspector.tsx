@@ -6,7 +6,7 @@ import { formatRawGmtToIst } from '@/lib/parser/timestamp-parser';
 import { FileCode, AlertOctagon, Filter, Search, CheckCircle2 } from 'lucide-react';
 
 export function RawInspector() {
-  const { file } = useAppStore();
+  const { file, stationMasterMap } = useAppStore();
   const [onlyBad, setOnlyBad] = useState(false);
   const [onlyDollar, setOnlyDollar] = useState(false);
   const [search, setSearch] = useState('');
@@ -21,15 +21,18 @@ export function RawInspector() {
       if (onlyDollar && !r.hasCorruptMarkers) return false;
       if (search.trim() !== '') {
         const q = search.toLowerCase();
+        const master = r.stationMetadata || stationMasterMap.get(r.stationId.trim().toUpperCase());
+        const stName = r.stationName || master?.stationName || '';
         return (
           r.stationId.toLowerCase().includes(q) ||
+          stName.toLowerCase().includes(q) ||
           r.rawLine?.toLowerCase().includes(q) ||
           r.errors.some((err) => err.toLowerCase().includes(q))
         );
       }
       return true;
     });
-  }, [records, onlyBad, onlyDollar, search]);
+  }, [records, onlyBad, onlyDollar, search, stationMasterMap]);
 
   const totalPages = Math.ceil(filtered.length / pageSize) || 1;
   const pageItems = filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -215,13 +218,22 @@ export function RawInspector() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <span
                       className="mono-font"
                       style={{ fontSize: '0.72rem', color: 'var(--text-dim)', fontWeight: 600 }}
                     >
                       LINE #{r.lineNumber}
                     </span>
+                    {(() => {
+                      const master = r.stationMetadata || stationMasterMap.get(r.stationId.trim().toUpperCase());
+                      const stName = r.stationName || master?.stationName;
+                      return stName ? (
+                        <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                          {stName}
+                        </span>
+                      ) : null;
+                    })()}
                     <span
                       className="mono-font"
                       style={{

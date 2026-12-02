@@ -101,7 +101,7 @@ export function StationHierarchyTree({
   } = useAppStore();
 
   const [search, setSearch] = useState('');
-  const [filterMode, setFilterMode] = useState<'all' | 'mapped' | 'unmapped' | 'warning'>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'mapped' | 'unmapped' | 'warning' | 'master'>('all');
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
   const [hasUserToggled, setHasUserToggled] = useState(false);
 
@@ -358,12 +358,34 @@ export function StationHierarchyTree({
           )}
         </div>
 
-        {/* Filter Pills (All / Mapped / Unmapped / Warnings) */}
+        {/* Filter Pills (All / Mapped / Unmapped / Master / Warnings) */}
         <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap' }}>
           {[
-            { id: 'all', label: `All (${hierarchyData.totalStations})` },
-            { id: 'mapped', label: `Mapped (${hierarchyData.mappedStations})` },
-            { id: 'unmapped', label: `Unmapped (${hierarchyData.unmappedStations})` },
+            {
+              id: 'all',
+              label:
+                filterMode === 'all'
+                  ? `All (${hierarchyData.totalStations})`
+                  : `All (${stations.length})`,
+            },
+            {
+              id: 'master',
+              label: `Master (${stationMasterMap.size.toLocaleString()})`,
+            },
+            {
+              id: 'mapped',
+              label:
+                filterMode === 'mapped'
+                  ? `Mapped (${hierarchyData.mappedStations})`
+                  : 'Mapped',
+            },
+            {
+              id: 'unmapped',
+              label:
+                filterMode === 'unmapped'
+                  ? `Unmapped (${hierarchyData.unmappedStations})`
+                  : 'Unmapped',
+            },
             { id: 'warning', label: 'Warnings' },
           ].map((pill) => {
             const isCurrent = filterMode === pill.id;
@@ -763,7 +785,13 @@ export function StationHierarchyTree({
                                                   : '1px solid transparent',
                                                 transition: 'all 0.1s ease',
                                               }}
-                                              onClick={() => toggleStation(st.stationId)}
+                                              onClick={() => {
+                                                if (st.isReporting === false) {
+                                                  setSelectedStationIdForDetails(st.stationId);
+                                                } else {
+                                                  toggleStation(st.stationId);
+                                                }
+                                              }}
                                             >
                                               {/* Left: Checkbox + Icon + Station Names */}
                                               <div
@@ -855,6 +883,20 @@ export function StationHierarchyTree({
                                                         }}
                                                       >
                                                         Unmapped
+                                                      </span>
+                                                    )}
+                                                    {st.isReporting === false && (
+                                                      <span
+                                                        style={{
+                                                          fontSize: '0.56rem',
+                                                          padding: '0px 3px',
+                                                          borderRadius: '2px',
+                                                          background: 'rgba(148, 163, 184, 0.15)',
+                                                          color: 'var(--text-dim)',
+                                                          fontWeight: 500,
+                                                        }}
+                                                      >
+                                                        No signal
                                                       </span>
                                                     )}
                                                   </div>

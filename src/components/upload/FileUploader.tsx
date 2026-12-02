@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/store/use-app-store';
 import { decodeCsdBuffer, parseCsdContent } from '@/lib/parser/csd-parser';
 import { parseCwcMatrixWorkbook } from '@/lib/parser/matrix-excel-parser';
+import { isStationMasterWorkbook } from '@/lib/parser/station-master-parser';
 import { formatCsdTimestamp } from '@/lib/parser/timestamp-parser';
 import { CSDFile } from '@/types/csd';
 import {
@@ -29,6 +30,7 @@ import {
   ShieldCheck,
   FileCheck,
   FolderOpen,
+  Database,
 } from 'lucide-react';
 
 export type ImportState = 'idle' | 'selected' | 'parsing' | 'completed' | 'failed';
@@ -45,8 +47,11 @@ export function FileUploader({ isModal = false, onClose }: FileUploaderProps) {
     setFile,
     clearFile,
     stationMasterMap,
+    stationMasterList,
+    parseStationMasterBuffer,
     setIsImportModalOpen,
     setIsArchiveModalOpen,
+    setIsMasterDirectoryOpen,
     loadArchiveFolder,
     archiveCatalog,
   } = useAppStore();
@@ -61,6 +66,7 @@ export function FileUploader({ isModal = false, onClose }: FileUploaderProps) {
   const [parsedSummary, setParsedSummary] = useState<CSDFile | null>(file);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorDetails, setErrorDetails] = useState<string | null>(null);
+  const [masterSuccessMessage, setMasterSuccessMessage] = useState<string | null>(null);
   const [isTechDetailsOpen, setIsTechDetailsOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -82,6 +88,7 @@ export function FileUploader({ isModal = false, onClose }: FileUploaderProps) {
     if (!f) return;
     setErrorMessage(null);
     setErrorDetails(null);
+    setMasterSuccessMessage(null);
 
     // Validate file extension
     const ext = f.name.toLowerCase().split('.').pop();
@@ -121,6 +128,29 @@ export function FileUploader({ isModal = false, onClose }: FileUploaderProps) {
 
       // Check if uploaded file is Excel (.xlsx/.xls) or CSV (.csv)
       if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+        // Detect if user uploaded a Station Master Excel workbook (e.g. Telemetryu sites details all station.xlsx)
+        if ((ext === 'xlsx' || ext === 'xls') && isStationMasterWorkbook(buffer)) {
+          setParsingProgressPct(65);
+          setParsingStep('Updating Station Master directory (Station Names & IDs)...');
+          await new Promise((r) => setTimeout(r, 150));
+
+          const prevCount = stationMasterList.length;
+          const masterRes = parseStationMasterBuffer(buffer, selectedFile.name, true, true);
+          if (!masterRes || masterRes.summary.uniqueStationIds === 0) {
+            throw new Error('Could not parse any stations from the Station Master Excel file.');
+          }
+
+          const newlyAdded = Math.max(0, masterRes.summary.uniqueStationIds - prevCount);
+          setMasterSuccessMessage(
+            newlyAdded > 0
+              ? `Merged "${selectedFile.name}": ${newlyAdded.toLocaleString()} new stations added (${masterRes.summary.uniqueStationIds.toLocaleString()} total with existing kept).`
+              : `Station Master verified: all ${masterRes.summary.uniqueStationIds.toLocaleString()} stations active from "${selectedFile.name}".`
+          );
+          setSelectedFile(null);
+          setImportState(file ? 'completed' : 'idle');
+          return;
+        }
+
         setParsingProgressPct(45);
         setParsingStep('Analyzing multi-station telemetry matrix structure...');
         await new Promise((r) => setTimeout(r, 200));
@@ -318,6 +348,39 @@ export function FileUploader({ isModal = false, onClose }: FileUploaderProps) {
           </button>
         )}
 
+        {(importState === 'idle' || importState === 'completed') && masterSuccessMessage && (
+          <div
+            style={{
+              padding: '10px 14px',
+              marginBottom: '16px',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(16, 185, 129, 0.14)',
+              border: '1px solid rgba(16, 185, 129, 0.35)',
+              color: 'var(--quality-good)',
+              fontSize: '0.8rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+              textAlign: 'left',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CheckCircle2 size={16} />
+              <span>{masterSuccessMessage}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMasterDirectoryOpen(true)}
+              className="btn-secondary"
+              style={{ padding: '4px 10px', fontSize: '0.73rem', color: 'var(--quality-good)' }}
+            >
+              Open Master Directory
+            </button>
+          </div>
+        )}
+
         {/* ========================================================
             STATE 1: IDLE (No File Selected)
         ======================================================== */}
@@ -403,6 +466,24 @@ export function FileUploader({ isModal = false, onClose }: FileUploaderProps) {
                       ? `Open Archive (${archiveCatalog.availableYears.length} Yrs)`
                       : 'Browse Date Archive Folder'}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsMasterDirectoryOpen(true);
+                  }}
+                  style={{
+                    padding: '8px 18px',
+                    fontSize: '0.84rem',
+                    borderColor: 'rgba(16, 185, 129, 0.35)',
+                    color: 'var(--quality-good)',
+                  }}
+                >
+                  <Database size={16} />
+                  <span>Master Directory ({stationMasterList.length.toLocaleString()} Sites)</span>
                 </button>
               </div>
             </div>

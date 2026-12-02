@@ -7,6 +7,7 @@
 
 import * as XLSX from 'xlsx';
 import { CsdRecord } from '@/types/csd';
+import { StationMaster } from '@/types/station-master';
 import { ExportSections, DEFAULT_EXPORT_SECTIONS } from '../utils/export';
 import { InsatSensorConfig } from '../insat/types';
 import { computeRecordEngineeringValues } from '../insat/compute';
@@ -20,7 +21,8 @@ export async function exportFlatRecordsSheetJs(
   sections: ExportSections = DEFAULT_EXPORT_SECTIONS,
   insatSensors?: InsatSensorConfig[],
   insatMSL: number = 0,
-  onProgress?: ((pct: number, stage: string) => void) | ExportProgressController
+  onProgress?: ((pct: number, stage: string) => void) | ExportProgressController,
+  stationMasterMap?: Map<string, StationMaster>
 ): Promise<void> {
   const controller = onProgress instanceof ExportProgressController ? onProgress : null;
   const onProgressCallback = typeof onProgress === 'function' ? onProgress : null;
@@ -81,7 +83,11 @@ export async function exportFlatRecordsSheetJs(
     const row: (string | number | null)[] = [];
 
     if (sections.stationInfo) {
-      row.push(r.lineNumber, r.stationName || 'Unknown', r.stationId);
+      const resolvedName =
+        r.stationName ||
+        stationMasterMap?.get(r.stationId?.trim().toUpperCase())?.stationName ||
+        'Unknown';
+      row.push(r.lineNumber, resolvedName, r.stationId);
     }
     if (sections.timestamp) {
       row.push(formatCsdTimestamp(r.timestamp), r.timeOffset);

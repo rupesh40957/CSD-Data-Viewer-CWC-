@@ -1,5 +1,6 @@
 import { AppStore } from '../use-app-store';
 import { CSDFile, CSDRecord, RecordStatus, RecordQuality, StationSummary } from '@/types/csd';
+import { StationMaster } from '@/types/station-master';
 
 const EMPTY_RECORDS: CSDRecord[] = [];
 const EMPTY_STATIONS: StationSummary[] = [];
@@ -13,6 +14,7 @@ let lastQualityFilter: 'all' | RecordQuality = 'all';
 let lastStatusFilter: RecordStatus[] = [];
 let lastRecordTypeFilter: string[] = [];
 let lastSearchQuery = '';
+let lastStationMasterMap: Map<string, StationMaster> | null = null;
 let cachedFilteredRecords: CSDRecord[] = EMPTY_RECORDS;
 
 /**
@@ -33,6 +35,7 @@ export function selectFilteredRecords(state: AppStore): CSDRecord[] {
     statusFilter,
     recordTypeFilter,
     searchQuery,
+    stationMasterMap,
   } = state;
 
   const startMs = dateRange.start ? dateRange.start.getTime() : null;
@@ -62,7 +65,8 @@ export function selectFilteredRecords(state: AppStore): CSDRecord[] {
     qualityFilter === lastQualityFilter &&
     statusUnchanged &&
     recordTypeUnchanged &&
-    searchQuery === lastSearchQuery
+    searchQuery === lastSearchQuery &&
+    (!searchQuery.trim() || stationMasterMap === lastStationMasterMap)
   ) {
     return cachedFilteredRecords;
   }
@@ -76,6 +80,7 @@ export function selectFilteredRecords(state: AppStore): CSDRecord[] {
   lastStatusFilter = statusFilter;
   lastRecordTypeFilter = recordTypeFilter;
   lastSearchQuery = searchQuery;
+  lastStationMasterMap = stationMasterMap;
 
   const hasStationFilter = selectedStations.length > 0;
   const hasDateStart = startMs !== null;
@@ -135,12 +140,18 @@ export function selectFilteredRecords(state: AppStore): CSDRecord[] {
 
     // 6. Free text search (matches Station Name, Station ID, Timestamp, State, District, River, H-code, Signal, Raw Line)
     if (hasSearch) {
+      const masterMeta =
+        r.stationMetadata ||
+        (r.stationId ? stationMasterMap?.get(r.stationId.trim().toUpperCase()) : undefined);
+      const resolvedName = r.stationName || masterMeta?.stationName;
       const match =
         r.stationId.toLowerCase().includes(q) ||
-        (r.stationName && r.stationName.toLowerCase().includes(q)) ||
-        (r.stationMetadata?.stateName && r.stationMetadata.stateName.toLowerCase().includes(q)) ||
-        (r.stationMetadata?.district && r.stationMetadata.district.toLowerCase().includes(q)) ||
-        (r.stationMetadata?.riverName && r.stationMetadata.riverName.toLowerCase().includes(q)) ||
+        (resolvedName && resolvedName.toLowerCase().includes(q)) ||
+        (masterMeta?.stateName && masterMeta.stateName.toLowerCase().includes(q)) ||
+        (masterMeta?.district && masterMeta.district.toLowerCase().includes(q)) ||
+        (masterMeta?.riverName && masterMeta.riverName.toLowerCase().includes(q)) ||
+        (masterMeta?.divisionOffice && masterMeta.divisionOffice.toLowerCase().includes(q)) ||
+        (masterMeta?.organizationName && masterMeta.organizationName.toLowerCase().includes(q)) ||
         r.timestampRaw.toLowerCase().includes(q) ||
         r.signal.raw.toLowerCase().includes(q) ||
         (r.h && r.h.toLowerCase().includes(q)) ||

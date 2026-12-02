@@ -809,7 +809,6 @@
     "organizationName": "KGBO Hyderabad",
     "divisionOffice": "UGD Hyderabad",
     "district": "Nizamabad",
-    "riverName": "",
     "excelRowNumber": 75,
     "rawStationId": "7D825332"
   },
@@ -1447,7 +1446,6 @@
     "organizationName": "KGBO Hyderabad",
     "divisionOffice": "UKD Pune",
     "district": "Sholapur",
-    "riverName": "",
     "excelRowNumber": 133,
     "rawStationId": "7D84256C"
   },
@@ -1469,7 +1467,6 @@
     "organizationName": "KGBO Hyderabad",
     "divisionOffice": "UKD Pune",
     "district": "Koppal",
-    "riverName": "",
     "excelRowNumber": 135,
     "rawStationId": "7D84361A"
   },
@@ -2272,7 +2269,6 @@
     "organizationName": "IBO Chandigarh",
     "divisionOffice": "SHD Shimla",
     "district": "Shimla",
-    "riverName": "",
     "excelRowNumber": 208,
     "rawStationId": "73828D86"
   },
@@ -2579,7 +2575,6 @@
     "stateName": "Chhattisgarh",
     "organizationName": "KGBO Hyderabad",
     "divisionOffice": "LGD Hyderabad",
-    "district": "",
     "riverName": "Godavari",
     "excelRowNumber": 236,
     "rawStationId": "739BB70C"
@@ -2645,7 +2640,6 @@
     "stateName": "Andhra Pradesh",
     "organizationName": "KGBO Hyderabad",
     "divisionOffice": "LGD Hyderabad",
-    "district": "",
     "riverName": "Godavari",
     "excelRowNumber": 242,
     "rawStationId": "739BE770"
@@ -3394,7 +3388,6 @@
     "organizationName": "BOBO Shillong",
     "divisionOffice": "MD Sichar",
     "district": "East Imphal",
-    "riverName": "",
     "excelRowNumber": 310,
     "rawStationId": "739F2754"
   },
@@ -3646,7 +3639,6 @@
     "stateName": "Uttar Pradesh",
     "organizationName": "YBO New Delhi",
     "divisionOffice": "LYD Agra",
-    "district": "",
     "riverName": "Betwa",
     "excelRowNumber": 333,
     "rawStationId": "7D8F135E"
@@ -5099,7 +5091,6 @@
     "organizationName": "MCO Nagpur",
     "divisionOffice": "Wainganga Division Nagpur",
     "district": "Chanderpur",
-    "riverName": "",
     "excelRowNumber": 465,
     "rawStationId": "738752FC"
   },
@@ -6451,7 +6442,6 @@
     "stateName": "Assam",
     "organizationName": "BOBO Shillong",
     "divisionOffice": "MD Sichar",
-    "district": "",
     "riverName": "Balaram",
     "excelRowNumber": 588,
     "rawStationId": "AA911874"
@@ -6473,8 +6463,6 @@
     "stateName": "Arunachal Pradesh",
     "organizationName": "BBO Guwahati",
     "divisionOffice": "UBD Dibrugarh",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 590,
     "rawStationId": "73912DEE"
   },
@@ -6484,8 +6472,6 @@
     "stateName": "Assam",
     "organizationName": "BOBO Shillong",
     "divisionOffice": "MD Sichar",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 591,
     "rawStationId": "7391304A"
   },
@@ -6573,7 +6559,6 @@
     "organizationName": "BOBO Shillong",
     "divisionOffice": "MD Sichar",
     "district": "Shipahi Jhora",
-    "riverName": "",
     "excelRowNumber": 599,
     "rawStationId": "73917340"
   },
@@ -6583,8 +6568,6 @@
     "stateName": "Tripura",
     "organizationName": "BOBO Shillong",
     "divisionOffice": "MD Sichar",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 600,
     "rawStationId": "73917D92"
   },
@@ -6616,8 +6599,6 @@
     "stateName": "Assam",
     "organizationName": "BBO Guwahati",
     "divisionOffice": "UBD Dibrugarh",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 603,
     "rawStationId": "739190B2"
   },
@@ -6902,8 +6883,6 @@
     "stateName": "Gujarat",
     "organizationName": "M&TBO Gandhinagar",
     "divisionOffice": "Tapi Division Surat",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 629,
     "rawStationId": "738EF9FC"
   },
@@ -6913,8 +6892,6 @@
     "stateName": "Gujarat",
     "organizationName": "M&TBO Gandhinagar",
     "divisionOffice": "Tapi Division Surat",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 630,
     "rawStationId": "738EF458"
   },
@@ -7452,8 +7429,6 @@
     "stateName": "Tamil Nadu",
     "organizationName": "CSRO Coimbatore",
     "divisionOffice": "SWRD, Kochi",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 679,
     "rawStationId": "7397AB34"
   },
@@ -7540,8 +7515,6 @@
     "stateName": "Tamil Nadu",
     "organizationName": "CSRO Coimbatore",
     "divisionOffice": "Hydrology Division, Chennai",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 687,
     "rawStationId": "7397E83E"
   },
@@ -7551,8 +7524,6 @@
     "stateName": "Tamil Nadu",
     "organizationName": "CSRO Coimbatore",
     "divisionOffice": "Hydrology Division, Chennai",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 688,
     "rawStationId": "7397F59A"
   },
@@ -7595,8 +7566,6 @@
     "stateName": "Tamil Nadu",
     "organizationName": "CSRO Coimbatore",
     "divisionOffice": "Hydrology Division, Chennai",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 692,
     "rawStationId": "739810FA"
   },
@@ -7606,8 +7575,6 @@
     "stateName": "Tamil Nadu",
     "organizationName": "CSRO Coimbatore",
     "divisionOffice": "Hydrology Division, Chennai",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 693,
     "rawStationId": "73981E28"
   },
@@ -7617,8 +7584,6 @@
     "stateName": "Andhra Pradesh",
     "organizationName": "CSRO Coimbatore",
     "divisionOffice": "Hydrology Division, Chennai",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 694,
     "rawStationId": "73982560"
   },
@@ -7749,8 +7714,6 @@
     "stateName": "Tamil Nadu",
     "organizationName": "CSRO Coimbatore",
     "divisionOffice": "SWRD, Kochi",
-    "district": "",
-    "riverName": "",
     "excelRowNumber": 706,
     "rawStationId": "73988598"
   },
@@ -7937,7 +7900,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "East Sikkim",
-    "riverName": "",
     "excelRowNumber": 723,
     "rawStationId": "73C14C4A"
   },
@@ -7948,7 +7910,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "East Sikkim",
-    "riverName": "",
     "excelRowNumber": 724,
     "rawStationId": "73C17702"
   },
@@ -7959,7 +7920,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "East Sikkim",
-    "riverName": "",
     "excelRowNumber": 725,
     "rawStationId": "73C179D0"
   },
@@ -7970,7 +7930,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "West Sikkim",
-    "riverName": "",
     "excelRowNumber": 726,
     "rawStationId": "73C194F0"
   },
@@ -7981,7 +7940,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "West Sikkim",
-    "riverName": "",
     "excelRowNumber": 727,
     "rawStationId": "73C19A22"
   },
@@ -7992,7 +7950,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "West Sikkim",
-    "riverName": "",
     "excelRowNumber": 728,
     "rawStationId": "73C1AFB8"
   },
@@ -8003,7 +7960,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "Darjeeling",
-    "riverName": "",
     "excelRowNumber": 729,
     "rawStationId": "73C1B21C"
   },
@@ -8014,7 +7970,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "SID Sikkim",
     "district": "Darjeeling",
-    "riverName": "",
     "excelRowNumber": 730,
     "rawStationId": "73C1BCCE"
   },
@@ -8090,7 +8045,6 @@
     "stateName": "Uttarakhand",
     "organizationName": "UGBO Lucknow",
     "divisionOffice": "HGD Haridwar",
-    "district": "",
     "riverName": "Alaknanda",
     "excelRowNumber": 737,
     "rawStationId": "73843014"
@@ -8256,7 +8210,6 @@
     "organizationName": "LGBO Patna",
     "divisionOffice": "MGD-III Varanasi",
     "district": "Surajpur",
-    "riverName": "",
     "excelRowNumber": 752,
     "rawStationId": "738EDC66"
   },
@@ -8663,7 +8616,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Bankura",
-    "riverName": "",
     "excelRowNumber": 789,
     "rawStationId": "739116A6"
   },
@@ -8905,7 +8857,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Dumka",
-    "riverName": "",
     "excelRowNumber": 811,
     "rawStationId": "73950E38"
   },
@@ -8982,7 +8933,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Bokaro",
-    "riverName": "",
     "excelRowNumber": 818,
     "rawStationId": "73955096"
   },
@@ -9719,7 +9669,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Giridih",
-    "riverName": "",
     "excelRowNumber": 885,
     "rawStationId": "739D2C72"
   },
@@ -9730,7 +9679,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Hazaribagh",
-    "riverName": "",
     "excelRowNumber": 886,
     "rawStationId": "739D31D6"
   },
@@ -9741,7 +9689,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Hazaribagh",
-    "riverName": "",
     "excelRowNumber": 887,
     "rawStationId": "739D3F04"
   },
@@ -9752,7 +9699,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Koderma",
-    "riverName": "",
     "excelRowNumber": 888,
     "rawStationId": "739D4994"
   },
@@ -9763,7 +9709,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Latehar",
-    "riverName": "",
     "excelRowNumber": 889,
     "rawStationId": "739D5AE2"
   },
@@ -9774,7 +9719,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Dhanbad",
-    "riverName": "",
     "excelRowNumber": 890,
     "rawStationId": "739D61AA"
   },
@@ -9785,7 +9729,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Deoghar",
-    "riverName": "",
     "excelRowNumber": 891,
     "rawStationId": "739D6F78"
   },
@@ -9796,7 +9739,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Rampur Hat, Birbhum",
-    "riverName": "",
     "excelRowNumber": 892,
     "rawStationId": "739D72DC"
   },
@@ -9807,7 +9749,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Hazaribag",
-    "riverName": "",
     "excelRowNumber": 893,
     "rawStationId": "739D8258"
   },
@@ -9818,7 +9759,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Ramgarh",
-    "riverName": "",
     "excelRowNumber": 894,
     "rawStationId": "739D8C8A"
   },
@@ -9829,7 +9769,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Ramgarh",
-    "riverName": "",
     "excelRowNumber": 895,
     "rawStationId": "739D912E"
   },
@@ -10192,7 +10131,6 @@
     "organizationName": "YBO New Delhi",
     "divisionOffice": "Chambal Division Jaipur",
     "district": "Bhilwara",
-    "riverName": "",
     "excelRowNumber": 928,
     "rawStationId": "73C0668E"
   },
@@ -10203,7 +10141,6 @@
     "organizationName": "YBO New Delhi",
     "divisionOffice": "Chambal Division Jaipur",
     "district": "Bhilwara",
-    "riverName": "",
     "excelRowNumber": 929,
     "rawStationId": "73C0685C"
   },
@@ -10434,7 +10371,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Potamdaga, Ramgarh",
-    "riverName": "",
     "excelRowNumber": 950,
     "rawStationId": "7D88AC36"
   },
@@ -11149,7 +11085,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Bankura",
-    "riverName": "",
     "excelRowNumber": 1015,
     "rawStationId": "73D6F4BC"
   },
@@ -11160,7 +11095,6 @@
     "organizationName": "T&BDO Kolkata",
     "divisionOffice": "Damodar Division Asansol",
     "district": "Purulia",
-    "riverName": "",
     "excelRowNumber": 1016,
     "rawStationId": "73D6E918"
   },

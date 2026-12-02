@@ -11,7 +11,7 @@ import {
 
 export interface BuildHierarchyOptions {
   searchQuery?: string;
-  filterMode?: 'all' | 'mapped' | 'unmapped' | 'warning';
+  filterMode?: 'all' | 'mapped' | 'unmapped' | 'warning' | 'master';
   levelOrder?: [HierarchyLevelKey, HierarchyLevelKey, HierarchyLevelKey];
 }
 
@@ -34,10 +34,50 @@ export function buildStationHierarchy(
 
   const query = searchQuery.trim().toLowerCase();
 
-  // 1. Convert all StationSummary to HierarchyStationItem with metadata
+  // Build quick lookup of live reporting summaries
+  const liveStationMap = new Map<string, StationSummary>();
+  for (const st of stations) {
+    liveStationMap.set(st.stationId.trim().toUpperCase(), st);
+  }
+
+  // Construct combined list when browsing the full Master Directory ("master" mode)
+  const sourceStations: Array<{ summary: StationSummary; isReporting: boolean }> = [];
+  if (filterMode === 'master') {
+    for (const [normId, master] of stationMasterMap.entries()) {
+      const live = liveStationMap.get(normId);
+      if (live) {
+        sourceStations.push({ summary: live, isReporting: true });
+      } else {
+        sourceStations.push({
+          isReporting: false,
+          summary: {
+            stationId: master.stationId,
+            stationName: master.stationName,
+            stationMetadata: master,
+            isMapped: true,
+            totalRecords: 0,
+            goodRecords: 0,
+            badRecords: 0,
+            lockedCount: 0,
+            unlockedCount: 0,
+            corruptCount: 0,
+            firstSeen: new Date(0),
+            lastSeen: new Date(0),
+            activeSensors: [],
+          },
+        });
+      }
+    }
+  } else {
+    for (const st of stations) {
+      sourceStations.push({ summary: st, isReporting: true });
+    }
+  }
+
+  // 1. Convert source stations to HierarchyStationItem with metadata
   const items: HierarchyStationItem[] = [];
 
-  for (const st of stations) {
+  for (const { summary: st, isReporting } of sourceStations) {
     const norm = st.stationId.trim().toUpperCase();
     const meta = stationMasterMap.get(norm) || st.stationMetadata;
 
@@ -55,6 +95,7 @@ export function buildStationHierarchy(
       goodRecords: st.goodRecords,
       badRecords: st.badRecords,
       isMapped,
+      isReporting,
       activeSensors: st.activeSensors || [],
       firstSeen: st.firstSeen,
       lastSeen: st.lastSeen,
@@ -234,5 +275,6 @@ export function buildStationHierarchy(
     totalRecords: grandTotalRecords,
     mappedStations: totalMapped,
     unmappedStations: totalUnmapped,
+    totalMasterStations: stationMasterMap.size,
   };
 }

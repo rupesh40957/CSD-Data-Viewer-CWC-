@@ -795,15 +795,22 @@ export function Sidebar() {
   }, [stations]);
 
   const filteredStations = useMemo(() => {
+    const q = search.toLowerCase().trim();
     return stations.filter((s) => {
-      const q = search.toLowerCase();
+      const masterInfo = stationMasterMap.get(s.stationId.trim().toUpperCase());
+      const resolvedName = s.stationName || masterInfo?.stationName || '';
       const matchSearch =
+        !q ||
         s.stationId.toLowerCase().includes(q) ||
-        (s.stationName && s.stationName.toLowerCase().includes(q));
+        resolvedName.toLowerCase().includes(q) ||
+        (masterInfo?.stateName && masterInfo.stateName.toLowerCase().includes(q)) ||
+        (masterInfo?.district && masterInfo.district.toLowerCase().includes(q)) ||
+        (masterInfo?.divisionOffice && masterInfo.divisionOffice.toLowerCase().includes(q)) ||
+        (masterInfo?.riverName && masterInfo.riverName.toLowerCase().includes(q));
       const matchPrefix = prefixFilter === 'ALL' || s.stationId.toUpperCase().startsWith(prefixFilter);
       return matchSearch && matchPrefix;
     });
-  }, [stations, search, prefixFilter]);
+  }, [stations, search, prefixFilter, stationMasterMap]);
 
   const activeFiltersCount =
     (selectedStations.length > 0 ? 1 : 0) +

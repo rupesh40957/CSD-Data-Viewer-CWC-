@@ -318,14 +318,16 @@ export function StationDetailsModal() {
           >
             Close
           </button>
-          <button
-            onClick={handleFilterToThisStation}
-            className="btn-primary"
-            style={{ padding: '7px 16px', fontSize: '0.8rem' }}
-          >
-            <span>Filter Data Table to this Station</span>
-            <ArrowRight size={14} />
-          </button>
+          {summary && (
+            <button
+              onClick={handleFilterToThisStation}
+              className="btn-primary"
+              style={{ padding: '7px 16px', fontSize: '0.8rem' }}
+            >
+              <span>Filter Data Table to this Station</span>
+              <ArrowRight size={14} />
+            </button>
+          )}
         </div>
       </div>
     </div>

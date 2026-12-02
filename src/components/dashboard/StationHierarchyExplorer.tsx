@@ -24,6 +24,7 @@ import {
   Cpu,
   Activity,
   Sliders,
+  Database,
 } from 'lucide-react';
 import { formatCsdTimestamp } from '@/lib/parser/timestamp-parser';
 import { exportToExcel } from '@/lib/utils/export';
@@ -37,6 +38,7 @@ export function StationHierarchyExplorer() {
     selectSingleStation,
     stationMasterMap,
     setIsStationDetailsOpen,
+    setIsMasterDirectoryOpen,
   } = useAppStore();
 
   const stations = file?.stations || [];
@@ -272,7 +274,21 @@ export function StationHierarchyExplorer() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            onClick={() => setIsMasterDirectoryOpen(true)}
+            className="btn-secondary"
+            style={{
+              padding: '4px 10px',
+              fontSize: '0.73rem',
+              borderColor: 'rgba(16, 185, 129, 0.35)',
+              color: 'var(--quality-good)',
+            }}
+          >
+            <Database size={12} />
+            <span>Master Directory ({stationMasterMap.size.toLocaleString()})</span>
+          </button>
+
           <div
             style={{
               fontSize: '0.74rem',

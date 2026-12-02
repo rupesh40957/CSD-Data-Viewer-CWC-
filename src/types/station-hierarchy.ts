@@ -14,6 +14,7 @@ export interface HierarchyStationItem {
   goodRecords: number;
   badRecords: number;
   isMapped: boolean;
+  isReporting?: boolean;
   activeSensors: string[];
   firstSeen: Date;
   lastSeen: Date;
@@ -67,4 +68,5 @@ export interface StationHierarchyTreeData {
   totalRecords: number;
   mappedStations: number;
   unmappedStations: number;
+  totalMasterStations?: number;
 }

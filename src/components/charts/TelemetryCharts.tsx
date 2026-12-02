@@ -166,7 +166,14 @@ export function TelemetryCharts() {
     );
   }
 
-  const activeStationList = file.stations.slice(0, 30);
+  const activeStationList = useMemo(() => {
+    const valid = file.stations.filter((s) => s.stationId && s.stationId !== 'CORRUPT_FRAME');
+    return [...valid].sort((a, b) => {
+      const nameA = a.stationName || stationMasterMap.get(a.stationId.trim().toUpperCase())?.stationName || a.stationId;
+      const nameB = b.stationName || stationMasterMap.get(b.stationId.trim().toUpperCase())?.stationName || b.stationId;
+      return nameA.localeCompare(nameB);
+    });
+  }, [file.stations, stationMasterMap]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%' }}>

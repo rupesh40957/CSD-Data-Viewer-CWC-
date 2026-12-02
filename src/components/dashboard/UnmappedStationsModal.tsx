@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useAppStore } from '@/store/use-app-store';
 import { selectUnmappedStations, selectStationMappingMetrics } from '@/store/selectors';
 import { formatCsdTimestamp } from '@/lib/parser/timestamp-parser';
+import { downloadCsvWithBom, escapeCsvCell } from '@/lib/export/csv-export';
 import {
   X,
   AlertTriangle,
@@ -13,6 +14,7 @@ import {
   ArrowRight,
   ShieldAlert,
   FileSpreadsheet,
+  Download,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -304,18 +306,53 @@ export function UnmappedStationsModal() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: '10px',
+            flexWrap: 'wrap',
           }}
         >
           <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
             Showing {filtered.length} of {unmappedStations.length} unmapped station IDs
           </span>
-          <button
-            onClick={() => setIsUnmappedModalOpen(false)}
-            className="btn-secondary"
-            style={{ padding: '6px 14px', fontSize: '0.78rem' }}
-          >
-            Close Diagnostics
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {filtered.length > 0 && (
+              <button
+                onClick={() => {
+                  const lines = [
+                    ['Station ID', 'Record Count', 'First Timestamp', 'Last Timestamp', 'Active Sensors']
+                      .map(escapeCsvCell)
+                      .join(','),
+                  ];
+                  for (const item of filtered) {
+                    lines.push(
+                      [
+                        item.stationId,
+                        item.recordCount,
+                        formatCsdTimestamp(item.firstTimestamp, false),
+                        formatCsdTimestamp(item.lastTimestamp, false),
+                        item.activeSensors.join(' '),
+                      ]
+                        .map(escapeCsvCell)
+                        .join(',')
+                    );
+                  }
+                  downloadCsvWithBom(lines.join('\r\n'), 'cwc_unmapped_station_ids.csv');
+                }}
+                className="btn-secondary"
+                style={{ padding: '6px 12px', fontSize: '0.76rem' }}
+                title="Download unmapped station IDs to add to Master XLSX"
+              >
+                <Download size={13} />
+                <span>Download Unmapped CSV</span>
+              </button>
+            )}
+            <button
+              onClick={() => setIsUnmappedModalOpen(false)}
+              className="btn-secondary"
+              style={{ padding: '6px 14px', fontSize: '0.78rem' }}
+            >
+              Close Diagnostics
+            </button>
+          </div>
         </div>
       </div>
     </div>

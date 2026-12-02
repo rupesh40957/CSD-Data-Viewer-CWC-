@@ -141,7 +141,7 @@ export function mergeParsedCsdFiles(
     for (const r of pf.records) {
       allRecords.push(r);
       const rawId = sanitizeStationId(r.stationId || '');
-      if (!isValidStationId(rawId)) {
+      if (!isValidStationId(rawId, stationLookup)) {
         // Group all corrupt frame noise tokens under a single CORRUPT_FRAME bucket
         const corruptKey = 'CORRUPT_FRAME';
         if (!stationRecordMap.has(corruptKey)) {
@@ -150,7 +150,8 @@ export function mergeParsedCsdFiles(
         stationRecordMap.get(corruptKey)!.push(r);
         continue;
       }
-      const stId = /^[0-9A-Fa-f]{8}$/.test(rawId) ? rawId.toUpperCase() : rawId;
+      const normRawId = rawId.toUpperCase();
+      const stId = /^[0-9A-Fa-f]{8}$/.test(rawId) || stationLookup?.has(normRawId) ? normRawId : rawId;
       if (!stationRecordMap.has(stId)) {
         stationRecordMap.set(stId, []);
       }

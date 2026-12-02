@@ -4,6 +4,7 @@
  */
 
 import { CsdRecord } from '@/types/csd';
+import { StationMaster } from '@/types/station-master';
 import { InsatSensorConfig } from '../insat/types';
 import { computeRecordEngineeringValues } from '../insat/compute';
 import { MatrixReportModel, StationColumnGroup } from './types';
@@ -274,7 +275,8 @@ export function buildMatrixReportFromRecords(
   insatMSL: number = 0,
   filterStations?: string[],
   dateStart?: Date | null,
-  dateEnd?: Date | null
+  dateEnd?: Date | null,
+  stationMasterMap?: Map<string, StationMaster>
 ): MatrixReportModel {
   // 1. Filter records if requested with fast O(1) Set lookup without string allocations
   let filtered = records;
@@ -289,7 +291,14 @@ export function buildMatrixReportFromRecords(
     const matching: CsdRecord[] = [];
     for (let i = 0; i < records.length; i++) {
       const r = records[i];
-      if (stationSet.has(r.stationId) || (r.stationName && stationSet.has(r.stationName))) {
+      const upperId = r.stationId ? r.stationId.trim().toUpperCase() : '';
+      const masterName = upperId ? stationMasterMap?.get(upperId)?.stationName : undefined;
+      const resolvedName = r.stationName || masterName;
+      if (
+        stationSet.has(r.stationId) ||
+        (upperId && stationSet.has(upperId)) ||
+        (resolvedName && (stationSet.has(resolvedName) || stationSet.has(resolvedName.toUpperCase())))
+      ) {
         matching.push(r);
       }
     }
@@ -339,24 +348,26 @@ export function buildMatrixReportFromRecords(
   for (const r of filtered) {
     const cleanId = sanitizeStationId(String(r.stationId || (r as any).station_id || ''));
     if (!cleanId || cleanId === 'CORRUPT_FRAME' || cleanId.toLowerCase().includes('unknown')) continue;
+    const upperId = cleanId.toUpperCase();
+    const masterMeta = r.stationMetadata || stationMasterMap?.get(upperId);
     const isHex = /^[0-9A-Fa-f]{8}$/.test(cleanId);
-    const hasMeta = Boolean(r.stationMetadata?.stationName || (r.stationName && r.stationName !== cleanId));
+    const hasMeta = Boolean(masterMeta?.stationName || (r.stationName && r.stationName !== cleanId));
     if (!isHex && !hasMeta) continue;
 
-    const stId = isHex ? cleanId.toUpperCase() : cleanId;
-    const key = stId.toUpperCase();
-      const existing = stationMap.get(key);
-      if (!existing) {
-        stationMap.set(key, {
-          stationId: stId,
-          stationName: r.stationName || (r as any).station_name || stId,
-          wimsCode: r.stationMetadata?.district || '',
-          recordCount: 1,
-        });
-      } else {
-        existing.recordCount++;
-      }
+    const stId = isHex || masterMeta ? upperId : cleanId;
+    const key = upperId;
+    const existing = stationMap.get(key);
+    if (!existing) {
+      stationMap.set(key, {
+        stationId: stId,
+        stationName: r.stationName || (r as any).station_name || masterMeta?.stationName || stId,
+        wimsCode: r.stationMetadata?.district || masterMeta?.district || '',
+        recordCount: 1,
+      });
+    } else {
+      existing.recordCount++;
     }
+  }
 
     // If station count is unexpectedly high due to raw archive noise, prune one-off noise tokens
     if (stationMap.size > 850) {

@@ -472,29 +472,38 @@ export function DataTable() {
       const isLargeStationSet = file.stations.length > 850;
       return file.stations
         .filter((s) => {
-          const hasMeta = Boolean(s.stationMetadata || (s.stationName && s.stationName !== s.stationId));
+          const normId = s.stationId.trim().toUpperCase();
+          const masterMeta = stationMasterMap.get(normId);
+          const hasMeta = Boolean(
+            s.stationMetadata || masterMeta || (s.stationName && s.stationName !== s.stationId)
+          );
           if (hasMeta) return true;
           if (!/^[0-9A-Fa-f]{8}$/.test(s.stationId)) return false;
           return isLargeStationSet ? s.totalRecords >= 5 : true;
         })
-        .map((s) => ({
-          stationId: s.stationId,
-          stationName: s.stationName || s.stationId,
-        }));
+        .map((s) => {
+          const normId = s.stationId.trim().toUpperCase();
+          const masterMeta = stationMasterMap.get(normId);
+          return {
+            stationId: s.stationId,
+            stationName: s.stationName || masterMeta?.stationName || s.stationId,
+          };
+        });
     }
     const map = new Map<string, string>();
     for (let i = 0; i < records.length; i++) {
       const r = records[i];
       const id = (r.stationId || '').trim().toUpperCase();
       if (!map.has(id)) {
-        map.set(id, r.stationName || id);
+        const masterMeta = stationMasterMap.get(id);
+        map.set(id, r.stationName || masterMeta?.stationName || id);
       }
     }
     return Array.from(map.entries()).map(([stationId, stationName]) => ({
       stationId,
       stationName,
     }));
-  }, [file, records]);
+  }, [file, records, stationMasterMap]);
 
   // Filter stations based on selectedStations and search query
   const filteredStations = useMemo(() => {
@@ -547,9 +556,10 @@ export function DataTable() {
       insatMSL,
       visibleStationIds,
       dateRange?.start,
-      dateRange?.end
+      dateRange?.end,
+      stationMasterMap
     );
-  }, [file, viewMode, records, insatSensors, insatMSL, visibleStationIds, dateRange]);
+  }, [file, viewMode, records, insatSensors, insatMSL, visibleStationIds, dateRange, stationMasterMap]);
 
   const paginatedTimestamps = useMemo(() => {
     if (!matrixModel) return [];

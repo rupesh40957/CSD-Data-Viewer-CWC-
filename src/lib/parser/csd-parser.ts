@@ -58,17 +58,26 @@ export function sanitizeStationId(id: string | null | undefined): string {
  * 2. Enriched station names (letters, alphanumeric, e.g. Baghpat, Mawi, Delhi Rly Bridge)
  * Rejects corrupt tokens ($$, frame noise, short numbers, shifted sensor fields, etc.)
  */
-export function isValidStationId(id: string | null | undefined): boolean {
+export function isValidStationId(
+  id: string | null | undefined,
+  stationLookup?: Map<string, StationMaster>
+): boolean {
   if (!id) return false;
   const clean = sanitizeStationId(id);
   if (!clean || clean.length < 3 || clean.length > 32) return false;
   if (clean.includes('$$') || clean.includes(CORRUPT_VALUE_MARKER)) return false;
   if (/^(unknown|corrupt|null|undefined|---|corrupt_frame)$/i.test(clean)) return false;
+
+  // Always accept any station ID explicitly registered in the Station Master directory (e.g. "7393AEOE")
+  if (stationLookup && stationLookup.has(clean.toUpperCase())) {
+    return true;
+  }
+
   if (/^s\d{2}:/i.test(clean)) return false; // Sensor reading shifted into station column
   if (/^\d{4}-\d{2}-\d{2}/.test(clean)) return false; // Date shifted into station column
   if (/^-?\d+(\.\d+)?$/.test(clean) && clean.length < 7) return false; // Numeric noise
 
-  // 1. Strict 8-character hex station ID (matches 100% of authentic CSD datalogger IDs)
+  // 1. Strict 8-character hex station ID (matches standard CWC datalogger IDs)
   if (/^[0-9A-Fa-f]{8}$/.test(clean)) return true;
 
   // 2. Station name starting with a letter (e.g. Baghpat, Delhi Rly Bridge, Mawi)
@@ -86,11 +95,16 @@ export function isValidStationId(id: string | null | undefined): boolean {
 /**
  * Validates whether a station identifier represents a genuine physical datalogger station.
  */
-export function isAuthenticStationId(id: string | null | undefined, hasMetadata?: boolean): boolean {
+export function isAuthenticStationId(
+  id: string | null | undefined,
+  hasMetadata?: boolean,
+  stationLookup?: Map<string, StationMaster>
+): boolean {
   if (!id) return false;
   const clean = sanitizeStationId(id);
+  if (!clean) return false;
+  if (hasMetadata || (stationLookup && stationLookup.has(clean.toUpperCase()))) return true;
   if (/^[0-9A-Fa-f]{8}$/.test(clean)) return true;
-  if (hasMetadata && /^[A-Za-z][A-Za-z0-9\s\-()]{2,30}$/.test(clean)) return true;
   return false;
 }
 
@@ -147,9 +161,11 @@ export function parseCsdContent(
 
     const rawStationId = (fields[FIELD_POSITIONS.STATION_ID] || '').trim();
     const cleanStationId = sanitizeStationId(rawStationId);
-    const isStationValid = isValidStationId(cleanStationId);
+    const normCleanId = cleanStationId.toUpperCase();
+    const isMasterStation = Boolean(stationLookup && stationLookup.has(normCleanId));
+    const isStationValid = isValidStationId(cleanStationId, stationLookup);
     const stationId = isStationValid
-      ? (/^[0-9A-Fa-f]{8}$/.test(cleanStationId) ? cleanStationId.toUpperCase() : cleanStationId)
+      ? (/^[0-9A-Fa-f]{8}$/.test(cleanStationId) || isMasterStation ? normCleanId : cleanStationId)
       : 'CORRUPT_FRAME';
     const timestampRaw = (fields[FIELD_POSITIONS.TIMESTAMP] || '').trim();
     const timeOffset = (fields[FIELD_POSITIONS.TIME_OFFSET] || '').trim();
